@@ -37,11 +37,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Xiaoran Tong \email{xiaoran.tong.cn@gmail.com}
+\strong{Maintainer}: Xiaoran Tong \email{xiaoran.tong.cn@gmail.com} (\href{https://orcid.org/0000-0002-4648-3330}{ORCID})
 
 Authors:
 \itemize{
-  \item Xiaoran Tong \email{xiaoran.tong.cn@gmail.com}
+  \item Xiaoran Tong \email{xiaoran.tong.cn@gmail.com} (\href{https://orcid.org/0000-0002-4648-3330}{ORCID})
 }
 
 }

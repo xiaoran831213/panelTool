@@ -5,21 +5,16 @@ Version: 0.1.0
 Date: 2026-07-17
 Authors@R: c(
     person(given="Xiaoran", family="Tong", role=c("aut", "cre"),
-    email="xiaoran.tong.cn@gmail.com"))
-Description: build a panel book from irregularly invervaled longitudinal data by
-    aligning the observations of each subject to a grid of pre-specified timming
-    of panel visits. The book treats every observation within one subject as one
-    baseline panel, and all later observations as potental follow-ups matched to
-    the grid with more of less of a delay, while resolving ambiguous matching by
-    the minimum delay. Given the panel book, the tool can widen the longitudinal
-    data to a matrix of identical row count while each column variable expanding
-    to match the panels, and gaps filled up with NAs. Given the same panel book,
-    a summary builds the statistics while treating each longitudinal observation
-    as a baseline panel, including the number of aligned follow-up panels past a
-    baseline, the number of gaps, and the largest delay. The tools are best used
-    by cross-lagged-panel analysis which requires (1) unified intervals, and (2)
-    the baseline panels not necessarily taken from the inital assessments of the
-    subjects.
+    email="xiaoran.tong.cn@gmail.com",
+    comment = c(ORCID = "0000-0002-4648-3330")))
+Description: Aligns irregularly timed longitudinal observations to regular panel
+    schedules. Each observation on a subject serves as a potential baseline, and
+    all later observations are aligned to the nearest panel with minimal delay.
+    The package provides tools to: (1) build a panel book documenting alignments
+    and delays, (2) organize variables in longitudinal data to wide-format panel
+    matrices, (3) summarize alignment quality and panel coverage. Ideal for
+    cross-lagged panel analysis, clinical trials with variable visit schedules,
+    and EHR data harmonization.
 License: GPL (>= 3)
 URL: https://github.com/xiaoran831213/panelTool
 BugReports: https://github.com/xiaoran831213/panelTool/issues
