@@ -1,18 +1,17 @@
 #' Panel Data Tool
 #'
 #' @description
-#' The \pkg{paneltool} package aligns irregularly timed longitudinal visits into
+#' The \pkg{panelTool} package aligns irregularly timed longitudinal visits into
 #' panels of pre-specified intervals, provides diagnostic summary of the panels,
 #' and re-organize longitudinal data into wide-format panel data.
 #' 
 #' @details
 #' Key functions:
 #' \itemize{
-#'   \item\code{\link{psp_new}}: align longitudinal data to a catalog of panels.
-#'   \item\code{\link{psp_sum}}: summary statistics for panels in a catalog.
-#'   \item\code{\link{psp_exc}}: extract panel stats as wide-formatted matrices.
-#'   \item\code{\link{psp_lag}}: wide-format the lags between panels as columns.
-#'   \item\code{\link{psp_org}}: wide-format longitudinal data as panel columns.
+#'   \item\code{\link{panel_scan}}: align longitudinal assessments to panels.
+#'   \item\code{\link{panel_wide_meta}}: show panel metadata in wide-format.
+#'   \item\code{\link{panel_wide_data}}: save variables as panels in wide-format.
+#'   \item\code{\link{panel_summary}}: summarize panels.
 #' }
 #'
 #' @references
@@ -25,6 +24,6 @@
 #' }
 #'
 #' @docType package
-#' @name paneltool
+#' @name panelTool
 #' @keywords internal
 "_PACKAGE"

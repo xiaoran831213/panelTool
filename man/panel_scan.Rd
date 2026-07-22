@@ -2,28 +2,28 @@
 % Please edit documentation in R/tls.R
 \name{panel_scan}
 \alias{panel_scan}
-\title{Build a panel book from subject IDs and assessment timings.}
+\title{Scan a panel book from longitudinal data subject IDs and assessment times}
 \usage{
 panel_scan(sid, toa, int = 365.24/4, verbose = 0)
 }
 \arguments{
-\item{sid}{client identifiers.}
+\item{sid}{subject identifiers.}
 
-\item{toa}{time of assessments as days or dates.}
+\item{toa}{assessments times as days or dates.}
 
 \item{int}{panel schedule as intervals (default: 3-month fixed)}
 
 \item{verbose}{verbosity level for progress reporting (0 = silent)}
 }
 \value{
-A \code{data.frame} catalog how assessments align to panels.
+a \code{data.frame} catalog how the assessments align to panels.
 \describe{
 \item{SID}{subject identifier}
 \item{BSI}{row# of assessments treated as baselines panels.}
 \item{FLI}{row# of assessments aligned to follow-up panels.}
 \item{BST}{time of assessments treated as baselines panels.}
 \item{FLT}{time of assessments aligned to follow-up panels.}
-\item{LSB}{lag since a subject entry to its baselines.}
+\item{LEB}{lag since a subject entry to its baselines.}
 \item{LBF}{lag since a baseline time to its follow-up.}
 \item{SVB}{in-subject visit count of baselines assessments.}
 \item{SVF}{in-subject visit count of follow-up assessments.}
@@ -45,20 +45,20 @@ as follow up panels. Sometimes, a baseline shifted away from the very initial
 assessment actually result in finer alignments - with shorter overall delays,
 despite shrinking the total lengths of follow-up.
 
-Notice: the panel schedules are flexiable and not limited to fixed intervals.
-For example, \code{365.24 / c(4, 4, 2, 1)} denotes two quarters followed by half a
+Notice: the panel schedules not limited to fixed intervals, but flexible. For
+example, \code{365.24 / c(4, 4, 2, 1)} denotes two quarters followed by half a
 year, than a full year of follow-up panel re-visits.
 
 The function returns a \code{data.frame} bookkeeping the alignments:
 \itemize{
 \item integer indices of assessments chosen as the baseline and follow-up panels,
 as their nature order of appearance in the original longitudinal data.
-\item delay between the scheduled panel visit time and actual time of assessment
-aligned to the said panel, where a
+\item delays between the scheduled panel visit time and actual time of assessment
+aligned to the said panel, where
 \itemize{
-\item negative means the assessment predating the panel.
+\item negative means the assessment pre-dating the panel.
 \item positive means the assessment postdating the panel.
-\item zero means perfect alignment.
+\item zero means a perfect alignment of the assessment to the panel.
 }
 \item one based panel sequencing, so the assessment chosen as the baseline is #1,
 later assessments aligned to the follow-up panels are #2, #3,...; gaps in the

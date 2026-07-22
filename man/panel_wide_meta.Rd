@@ -2,7 +2,7 @@
 % Please edit documentation in R/tls.R
 \name{panel_wide_meta}
 \alias{panel_wide_meta}
-\title{Extract panel mata-data in wide format}
+\title{Extract panel meta-data in wide format}
 \usage{
 panel_wide_meta(pbook, field, gap.value = NULL, ...)
 }
@@ -13,7 +13,7 @@ panel_wide_meta(pbook, field, gap.value = NULL, ...)
 
 \item{gap.value}{placeholder for gaps (default: NA)}
 
-\item{...}{the variables to be algned and extracted.}
+\item{...}{the variables to be aligned and extracted.}
 }
 \value{
 A matrix rows = baselines, columns = panels * variables
@@ -29,12 +29,12 @@ The metadata in wide-format is most useful as a boolean mask over wide-format
 data extracted by \code{panel_wide_data}, for example, to shut off values observed
 too far delayed from any scheduled panel visit to enforce timing accuracy.
 
-All metadata fields in a panel book returned by \code{panel_scan} can be extrated,
-however, the most meanful fields may be the following
+All metadata fields in a panel book created by \code{panel_scan} can be extracted,
+however, the most meaningful fields may be the following
 \describe{
 \item{BST}{time of assessments treated as baselines panels.}
 \item{FLT}{time of assessments aligned to follow-up panels.}
-\item{LSB}{lag since a subject entry to its baselines.}
+\item{LEB}{lag since a subject entry to its baselines.}
 \item{LBF}{lag since a baseline time to its follow-up.}
 \item{SVB}{in-subject visit count of baselines assessments.}
 \item{SVF}{in-subject visit count of follow-up assessments.}
@@ -49,9 +49,17 @@ does not support a "Date" mode.
 ## derive and subset a panel book
 pb1 <- panel_scan(ex1[["cid"]], ex1[["doa"]]) # per 3-month panel book
 pb2 <- subset(pb1, PNL \%in\% c(1, 3, 5, 7, 9)) # per 6-month extraction
-## meta-data in wide-format - delays
-dly <- panel_wide_meta(pb2, "DLY") # delays since scheduled panel visit
-## alignment in wide format - variables
-tmp <- panel_wide_data(pb2, ex1[, c("abc", "xyz")])
-tmp[abs(dly) <= 30] <- NA
+
+## meta-data in wide-format - absolute delay of assessments.
+dla <- abs(panel_wide_meta(pb2, "DLY"))
+
+## variables in wide format - two examples.
+wf3 <- wf2 <- panel_wide_data(pb2, ex1[, c("abc", "xyz")])
+
+## block observations delayed for more than 30d since the scheduled panel
+wf3[dla > 30] <- NA
+
+## sanity check
+stopifnot(sum(is.na(wf3) - is.na(wf2)) == sum(dla > 30, na.rm=TRUE) * 2)
+
 }

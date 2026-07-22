@@ -35,7 +35,7 @@ Each row in the summary reports within-subject characteristics of an original
 assessment, and since the assessment is seen as a baseline panel, the summary
 then reports the properties of follow-up panels aligned by later assessments.
 
-If all baselines in the panel book is retained, the summary shoulbe be one to
+If all baselines in the panel book is retained, the summary can be be one to
 one row aligned with the original longitudinal data.
 }
 \examples{

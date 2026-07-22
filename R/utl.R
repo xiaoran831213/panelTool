@@ -44,3 +44,5 @@ psp_nms <- function(M, sfx=NULL, fmt="P%s") {
     ## return
     nms
 }
+# LocalWords:  param nms cls lapply unlist lst stringsAsFactors chartr sfx fmt
+# LocalWords:  psp sprintf

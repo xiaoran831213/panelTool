@@ -1,20 +1,4 @@
-#' Example 1: longitudinal assessment for 6 person
-#'
-#' A simulated longitudinal dataset with 6 clients and 45 observations, designed
-#' to demonstrate pseudo-panel construction.
-#'
-#' @format A data.frame with $45$ rows and $4$ columns:
-#' \describe{
-#'   \item{cid}{Character vector of client identifiers}
-#'   \item{doa}{Date vector of assessment dates}
-#'   \item{abc}{A simulated measurement at each assessment}
-#'   \item{xzy}{A simulated measurement at each assessment}
-#' }
-#' @source Simulated data generation using standard R distributions.
-#' @keywords datasets
-"ex1"
-
-#' Build a panel book from subject IDs and assessment timings.
+#' Scan a panel book from longitudinal data subject IDs and assessment times
 #'
 #' Scan the subjects and the timing of their longitudinal assessments to build a
 #' book of panels, where irregularly scheduled observations per subject align to
@@ -27,35 +11,34 @@
 #' assessment actually result in finer alignments - with shorter overall delays,
 #' despite shrinking the total lengths of follow-up.
 #'
-#' Notice: the panel schedules are flexiable and not limited to fixed intervals.
-#' For example, `365.24 / c(4, 4, 2, 1)` denotes two quarters followed by half a
+#' Notice: the panel schedules not limited to fixed intervals, but flexible. For
+#' example, `365.24 / c(4, 4, 2, 1)` denotes two quarters followed by half a
 #' year, than a full year of follow-up panel re-visits.
 #'
 #' The function returns a `data.frame` bookkeeping the alignments:
 #' * integer indices of assessments chosen as the baseline and follow-up panels,
 #' as their nature order of appearance in the original longitudinal data.
-#'
-#' * delay between the scheduled panel visit time and actual time of assessment
-#' aligned to the said panel, where a
-#'   - negative means the assessment predating the panel.
+#' * delays between the scheduled panel visit time and actual time of assessment
+#' aligned to the said panel, where
+#'   - negative means the assessment pre-dating the panel.
 #'   - positive means the assessment postdating the panel.
-#'   - zero means perfect alignment.
+#'   - zero means a perfect alignment of the assessment to the panel.
 #' * one based panel sequencing, so the assessment chosen as the baseline is #1,
 #' later assessments aligned to the follow-up panels are #2, #3,...; gaps in the
 #' sequence correspond to gaps in the schedule not aligned to an assessment.
 #'
-#' @param sid client identifiers.
-#' @param toa time of assessments as days or dates.
+#' @param sid subject identifiers.
+#' @param toa assessments times as days or dates.
 #' @param int panel schedule as intervals (default: 3-month fixed)
 #' @param verbose verbosity level for progress reporting (0 = silent)
-#' @return A `data.frame` catalog how assessments align to panels.
+#' @return a `data.frame` catalog how the assessments align to panels.
 #' \describe{
 #'   \item{SID}{subject identifier}
 #'   \item{BSI}{row# of assessments treated as baselines panels.}
 #'   \item{FLI}{row# of assessments aligned to follow-up panels.}
 #'   \item{BST}{time of assessments treated as baselines panels.}
 #'   \item{FLT}{time of assessments aligned to follow-up panels.}
-#'   \item{LSB}{lag since a subject entry to its baselines.}
+#'   \item{LEB}{lag since a subject entry to its baselines.}
 #'   \item{LBF}{lag since a baseline time to its follow-up.}
 #'   \item{SVB}{in-subject visit count of baselines assessments.}
 #'   \item{SVF}{in-subject visit count of follow-up assessments.}
@@ -80,7 +63,7 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
     mvs <- subset(dat, !IDX %in% svs[["IDX"]]) # client with multiple visits
     mvs <- mvs[with(mvs, order(SID, TOA)), ]   # sort by client, then date
     ## ----------------------------- panel grid ----------------------------- ##
-    los <- with(mvs, tapply(TOA, SID, \(x) x[length(x)] - x[1]))
+    los <- with(mvs, tapply(TOA, SID, function(x) x[length(x)] - x[1]))
     ## extend the last interval until panel days exceeds maximum length of stay
     pnd <- cumsum(int) # initial grid by intervals
     M <- length(pnd)   # initial grid length / number of intervials
@@ -91,7 +74,7 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
     mat <- split(mvs, mvs[["SID"]]) # split the data by subjects
     N <- length(mat)                # number of subjects
     for(k in seq_len(N)) {
-        ## ---------------------- upack data elements ----------------------- --
+        ## ---------------------- unpack data elements ----------------------- --
         SID <- names(mat)[k]     # subject IDs
         TOA <- mat[[k]][, "TOA"] # assessment - time of visit
         IDX <- mat[[k]][, "IDX"] # assessment - row# in the data
@@ -99,23 +82,24 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
         TOE <- TOA[1]            # subject - time of entry
         ## --------------- days since baselines to follow ups --------------- --
         M <- seq_along(TOA)      # visit counter
-        i <- rep.int(M, rev(M))  # every assessment is a baseline!
-        j <- sequence(rev(M), M) # later assessment may be follow-ups.
-        BST <- TOA[i]            # baselines - actual timing
-        FLT <- TOA[j]            # follow-up - actual timing
-        BSI <- IDX[i]            # baselines - index in data
-        FLI <- IDX[j]            # follow-up - index in data
-        SVB <- M[i]              # baselines - in-subject visit count
-        SVF <- M[j]              # follow-up - in-subject visit count
-        LSB <- BST - TOE         # lag since subject entering to baselines
-        LBF <- FLT - BST         # lag since chosing baseline to follow-up
+        i <- rep.int(M, rev(M))  # every assessment can be a chosen baseline!
+        j <- sequence(rev(M), M) # later assessment may be potent follow-ups!
+        BST <- TOA[i]            # chosen baselines - actual assessment time.
+        FLT <- TOA[j]            # potent follow-up - actual assessment time.
+        BSI <- IDX[i]            # chosen baselines - longitudinal data row #
+        FLI <- IDX[j]            # potent follow-up - longitudinal data row #
+        SVB <- M[i]              # within-subject: visit counter at baselines
+        SVF <- M[j]              # within-subject: visit counter at follow-up
+        LEB <- BST - TOE         # lag since entery to the chosen baselines
+        LBF <- FLT - BST         # lag since one baseline to its follow-ups
         ## ---------------------------- alignment --------------------------- --
-        PND <- pnd[seq_len(which(LOS <= pnd)[1])]               # panel grid
-        PNL <- max.col(-abs(outer(LBF, PND, `-`)), tie="first") # alignments
-        DLY <- LBF - PND[PNL]                                   # delays
-        PND <- PND[PNL]
+        PND <- pnd[seq_len(which(LOS <= pnd)[1])]      # panel schedules
+        DLY <- outer(LBF, PND, `-`)                    # pairwised delay
+        PNL <- max.col(-abs(DLY), ties.method="first") # min-delay alignment
+        DLY <- LBF - PND[PNL]                          # delay remained
+        PND <- PND[PNL]                                # schedule remained
         ## --------- pack up & keep the nearest follow up per-panel --------- --
-        res <- data.frame(SID, BSI, FLI, BST, FLT, SVB, SVF, LSB, LBF,
+        res <- data.frame(SID, BSI, FLI, BST, FLT, SVB, SVF, LEB, LBF,
                           PNL, PND, DLY)
         res <- res[order(BSI, PNL, abs(DLY)), ] # minimum delay per-panel
         res <- subset(res, !duplicated(interaction(BSI, PNL)))
@@ -127,10 +111,10 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
     }
     mat <- cmb_dfs(mat) # fast combine - no overhead (do not use rbind!)
     ## ------------- recombine with clients with a single visit ------------- ##
-    ## a single visit - a baseline algined to itself without delay
+    ## a single visit - a baseline aligned to itself without delay
     tmp <- with(svs, {
         data.frame(SID, BSI=IDX, FLI=IDX,  BST=TOA, FLT=TOA, SVB=1, SVF=1,
-                   LSB=0L, LBF=0L, PNL=1L, PND=0, DLY=0)
+                   LEB=0L, LBF=0L, PNL=1L, PND=0, DLY=0)
     })
     mat <- rbind(tmp, mat)
     ## -------------------------- pack up & return -------------------------- ##
@@ -141,7 +125,7 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
     mat
 }
 
-#' Extract panel mata-data in wide format
+#' Extract panel meta-data in wide format
 #'
 #' Extract metadata from a panel book in wide-format, where each row corresponds
 #' to an original assessment treated as a baseline panel, and, each cell in that
@@ -152,12 +136,12 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
 #' data extracted by `panel_wide_data`, for example, to shut off values observed
 #' too far delayed from any scheduled panel visit to enforce timing accuracy.
 #'
-#' All metadata fields in a panel book returned by `panel_scan` can be extrated,
-#' however, the most meanful fields may be the following
+#' All metadata fields in a panel book created by `panel_scan` can be extracted,
+#' however, the most meaningful fields may be the following
 #' \describe{
 #'   \item{BST}{time of assessments treated as baselines panels.}
 #'   \item{FLT}{time of assessments aligned to follow-up panels.}
-#'   \item{LSB}{lag since a subject entry to its baselines.}
+#'   \item{LEB}{lag since a subject entry to its baselines.}
 #'   \item{LBF}{lag since a baseline time to its follow-up.}
 #'   \item{SVB}{in-subject visit count of baselines assessments.}
 #'   \item{SVF}{in-subject visit count of follow-up assessments.}
@@ -170,18 +154,27 @@ panel_scan <- function(sid, toa, int=365.24/4, verbose=0) {
 #'
 #' @param pbook a panel book returned by `panel_scan`.
 #' @param field metadata field to returned by `panel_scan`.
-#' @param ... the variables to be algned and extracted.
+#' @param ... the variables to be aligned and extracted.
 #' @param gap.value placeholder for gaps (default: NA)
 #' @return A matrix rows = baselines, columns = panels * variables
+#'
 #' @examples
 #' ## derive and subset a panel book
 #' pb1 <- panel_scan(ex1[["cid"]], ex1[["doa"]]) # per 3-month panel book
 #' pb2 <- subset(pb1, PNL %in% c(1, 3, 5, 7, 9)) # per 6-month extraction
-#' ## meta-data in wide-format - delays
-#' dly <- panel_wide_meta(pb2, "DLY") # delays since scheduled panel visit
-#' ## alignment in wide format - variables
-#' tmp <- m6x <- panel_wide_data(pb2, ex1[, c("abc", "xyz")])
-#' tmp[abs(dly) > 30] <- NA
+#' 
+#' ## meta-data in wide-format - absolute delay of assessments.
+#' dla <- abs(panel_wide_meta(pb2, "DLY"))
+#'
+#' ## variables in wide format - two examples.
+#' wf3 <- wf2 <- panel_wide_data(pb2, ex1[, c("abc", "xyz")])
+#'
+#' ## block observations delayed for more than 30d since the scheduled panel
+#' wf3[dla > 30] <- NA
+#'
+#' ## sanity check
+#' stopifnot(sum(is.na(wf3) - is.na(wf2)) == sum(dla > 30, na.rm=TRUE) * 2)
+#' 
 #' @export
 panel_wide_meta <- function(pbook, field, gap.value=NULL, ...) {
     ## missing place holder
@@ -202,7 +195,7 @@ panel_wide_meta <- function(pbook, field, gap.value=NULL, ...) {
     r
 }
 
-#' Extract longitudinal data algined to panels in wide-format
+#' Align longitudinal variables to panels in wide-format
 #'
 #' With a panel book build by `panel_scan` from subject IDs and assessment times
 #' in a longitudinal data, extract variables into a wide-format panel matrix, so
@@ -212,12 +205,12 @@ panel_wide_meta <- function(pbook, field, gap.value=NULL, ...) {
 #' In the output panel data matrix, the number of rows is the number of baseline
 #' panels in the book, the number of columns is the number of supplied variables
 #' in the longitudinal data times the number of panels. The row names are nature
-#' row index in the longitudinal data; the column names are "{var}.{P0#}", where
-#' "{var}" refers to longitudinal data variables, and "{P0#}" are 0-padded panel
-#' numbers.
+#' row index in the longitudinal data; a default column names is "VAR.P0#" where
+#' "VAR" points to a longitudinal data variable and "P0#" is a zero-padded panel
+#' number prefixed by letter "P".
 #'
 #' @param pbook a panel book returned by `panel_scan`.
-#' @param ... the variables to be algned and extracted.
+#' @param ... the variables to be aligned and extracted.
 #' @param gap.value placeholder for gaps (default: NA)
 #' @return matrix with rows = baselines and columns = variables * panels
 #'
@@ -271,7 +264,7 @@ panel_wide_data <- function(pbook, ..., gap.value=NULL) {
 #' assessment, and since the assessment is seen as a baseline panel, the summary
 #' then reports the properties of follow-up panels aligned by later assessments.
 #'
-#' If all baselines in the panel book is retained, the summary shoulbe be one to
+#' If all baselines in the panel book is retained, the summary can be be one to
 #' one row aligned with the original longitudinal data.
 #' 
 #' @param pbook a panel book returned by `panel_scan`.
@@ -305,20 +298,24 @@ panel_summary <- function(pbook, ...) {
     mxm <- function(x) x[which.max(abs(x))] # value of maximum magnitude
     len <- length                           # length
     ## flood the workspace with the panel book
-    for(n in names(dat))  assign(n, dat[[n]])
-    ## [SID, BSI, FLI, BST, FLT, SVB, SVF, LSB, LBF, PNL, PND, DLY]
-    
+    SID <- dat[["SID"]] # subject ID
+    BSI <- dat[["BSI"]] # baseline index in the longitudinal data
+    BST <- dat[["BST"]] # baseline assessment time
+    LEB <- dat[["LEB"]] # lag between subject entry and its baselines
+    LBF <- dat[["LBF"]] # lag between a baseline and its follow-ups
+    PNL <- dat[["PNL"]] # one-based panel numbering
+    DLY <- dat[["DLY"]] # delay since a scheduled panel to aligned assessment
     ## -------------- assessment (i..e, baselines) level stats -------------- ##
     GRP <- factor(dat[["BSI"]]) # group by baselines
     stt <- list(
         IDX = tapply(BSI, GRP, fst), # index in the original longitudinal data
         SID = tapply(SID, GRP, fst), # subject identifier
         TOA = tapply(BST, GRP, fst), # time of assessment, as a baseline panel
-        LEB = tapply(LSB, GRP, fst), # lag since subject entry to the baseline
+        LEB = tapply(LEB, GRP, fst), # lag since subject entry to the baseline
         NPL = tapply(PNL, GRP, len), # number of panels (baseline + follow-up)
-        MPL = tapply(PNL, GRP, lst), # maximum panel number reached
+        MPL = tapply(PNL, GRP, lst), # maximum panel number
         LOF = tapply(LBF, GRP, lst), # length of follow-up since the baseline
-        LDL = tapply(DLY, GRP, mxm)) # largest delay of assessment alignment
+        LDL = tapply(DLY, GRP, mxm)) # largest delay of an aligned assessment
     ## special treatment for R-Date
     if(inherits(BST, "Date")) {
         stt[["TOA"]] <- as.Date(stt[["TOA"]])
@@ -327,3 +324,8 @@ panel_summary <- function(pbook, ...) {
     stt <- as.data.frame(stt)
     stt
 }
+
+# LocalWords:  param sid toa BSI FLI BST LEB LBF SVB SVF PNL PND DLY POSIXlt
+# LocalWords:  POSIXt unsplit lapply svs mvs tapply pnd chartr sprintf dfs nms
+# LocalWords:  rbind pbook dly abc xyz bsi pnl RNM dimnames deparse rnm PNM
+# LocalWords:  NPL MPL LOF LDL fst lst mxm GRP stt

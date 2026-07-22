@@ -2,14 +2,14 @@
 % Please edit documentation in R/tls.R
 \name{panel_wide_data}
 \alias{panel_wide_data}
-\title{Extract longitudinal data algined to panel in wide-format}
+\title{Align longitudinal variables to panels in wide-format}
 \usage{
 panel_wide_data(pbook, ..., gap.value = NULL)
 }
 \arguments{
 \item{pbook}{a panel book returned by \code{panel_scan}.}
 
-\item{...}{the variables to be algned and extracted.}
+\item{...}{the variables to be aligned and extracted.}
 
 \item{gap.value}{placeholder for gaps (default: NA)}
 }
@@ -17,10 +17,18 @@ panel_wide_data(pbook, ..., gap.value = NULL)
 matrix with rows = baselines and columns = variables * panels
 }
 \description{
-Given a panel book extracted by \code{panel_scan} from the subject IDs and time of
-assessments in a longitudinal data, extract variables from the said data into
-a wide-format panel matrix, where every column variable expands into multiple
-columns of the baseline and follow-up panels.
+With a panel book build by \code{panel_scan} from subject IDs and assessment times
+in a longitudinal data, extract variables into a wide-format panel matrix, so
+each variable expands to multiple columns of observations aligned to the time
+schedule of baseline and follow-up panels.
+}
+\details{
+In the output panel data matrix, the number of rows is the number of baseline
+panels in the book, the number of columns is the number of supplied variables
+in the longitudinal data times the number of panels. The row names are nature
+row index in the longitudinal data; a default column names is "VAR.P0#" where
+"VAR" points to a longitudinal data variable and "P0#" is a zero-padded panel
+number prefixed by letter "P".
 }
 \examples{
 pb1 <- panel_scan(ex1[["cid"]], ex1[["doa"]]) # per 3-month panel book

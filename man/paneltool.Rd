@@ -2,7 +2,8 @@
 % Please edit documentation in R/pkg.R
 \docType{package}
 \name{paneltool}
-\alias{paneltool-package}
+\alias{panelTool}
+\alias{panelTool-package}
 \alias{paneltool}
 \title{Panel Data Tool}
 \description{
@@ -32,8 +33,8 @@ In The Econometrics of Panel Data (pp. 369-383). Springer.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/yourusername/psp}
-  \item Report bugs at \url{https://github.com/yourusername/psp/issues}
+  \item \url{https://github.com/xiaoran831213/panelTool}
+  \item Report bugs at \url{https://github.com/xiaoran831213/panelTool/issues}
 }
 
 }
