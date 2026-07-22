@@ -1,0 +1,3 @@
+## code to prepare `ex1` dataset goes here
+
+usethis::use_data(ex1, overwrite = TRUE)
