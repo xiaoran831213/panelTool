@@ -1,7 +1,9 @@
-sample_data.R
 .Rproj.user
 .Rhistory
 .RData
 .httr-oauth
 .DS_Store
 .quarto
+
+# emacs back up
+*~
