@@ -1,6 +1,6 @@
 Package: panelTool
 Type: Package
-Title: build regularly timed panels from irregularly timed longitudinal data
+Title: Build Regularly Timed Panels from Irregularly Timed Longitudinal Data
 Version: 0.1.0
 Date: 2026-07-17
 Authors@R: c(
