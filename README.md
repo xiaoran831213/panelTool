@@ -8,9 +8,9 @@
 
 ## Overview
 
-**panelTool** aligns irregularly timed longitudinal observations to regular panel schedules. Best for:
+**panelTool** aligns irregularly spaced longitudinal observations to regular panels. Best for:
 
-- longitudinal data requiring harmonization to fixed intervals
+- longitudinal data requiring harmonization to pre-specified intervals
 - Clinical trials with variable patient visit schedules
 - Electronic health record (EHR) data analysis
 - Observational studies with flexible follow-up timing

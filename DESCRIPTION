@@ -1,6 +1,6 @@
 Package: panelTool
 Type: Package
-Title: Build Regularly Timed Panels from Irregularly Timed Longitudinal Data
+Title: Build Regularly Spaced Panels from Irregularly Spaced Longitudinal Data
 Version: 0.1.0
 Date: 2026-07-17
 Authors@R: c(
@@ -14,7 +14,7 @@ Description: Aligns irregularly timed longitudinal observations to regular panel
     and delays, (2) organize variables in longitudinal data to wide-format panel
     matrices, (3) summarize alignment quality and panel coverage. Ideal for
     cross-lagged panel analysis, clinical trials with variable visit schedules,
-    and EHR data harmonization.
+    and Electronic Health Record harmonization.
 License: GPL (>= 3)
 URL: https://github.com/xiaoran831213/panelTool
 BugReports: https://github.com/xiaoran831213/panelTool/issues

@@ -11,8 +11,8 @@
 #' assessment actually result in finer alignments - with shorter overall delays,
 #' despite shrinking the total lengths of follow-up.
 #'
-#' Notice: the panel schedules not limited to fixed intervals, but flexible. For
-#' example, `365.24 / c(4, 4, 2, 1)` denotes two quarters followed by half a
+#' Notice: the panel schedules are not limited to fixed intervals, but flexible.
+#' For example, `365.24 / c(4, 4, 2, 1)` denotes two quarters followed by half a
 #' year, than a full year of follow-up panel re-visits.
 #'
 #' The function returns a `data.frame` bookkeeping the alignments:
@@ -25,7 +25,7 @@
 #'   - zero means a perfect alignment of the assessment to the panel.
 #' * one based panel sequencing, so the assessment chosen as the baseline is #1,
 #' later assessments aligned to the follow-up panels are #2, #3,...; gaps in the
-#' sequence correspond to gaps in the schedule not aligned to an assessment.
+#' sequence correspond to gaps in the schedule not aligned by an assessment.
 #'
 #' @param sid subject identifiers.
 #' @param toa assessments times as days or dates.
