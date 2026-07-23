@@ -9,7 +9,7 @@ panel_wide_meta(pbook, field, gap.value = NULL, ...)
 \arguments{
 \item{pbook}{a panel book returned by \code{panel_scan}.}
 
-\item{field}{metadata field to returned by \code{panel_scan}.}
+\item{field}{metadata field returned by \code{panel_scan}.}
 
 \item{gap.value}{placeholder for gaps (default: NA)}
 
@@ -50,16 +50,23 @@ does not support a "Date" mode.
 pb1 <- panel_scan(ex1[["cid"]], ex1[["doa"]]) # per 3-month panel book
 pb2 <- subset(pb1, PNL \%in\% c(1, 3, 5, 7, 9)) # per 6-month extraction
 
-## meta-data in wide-format - absolute delay of assessments.
-dla <- abs(panel_wide_meta(pb2, "DLY"))
-
 ## variables in wide format - two examples.
-wf3 <- wf2 <- panel_wide_data(pb2, ex1[, c("abc", "xyz")])
+wf2 <- panel_wide_data(pb2, ex1[, c("abc", "xyz")])
 
-## block observations delayed for more than 30d since the scheduled panel
-wf3[dla > 30] <- NA
+#' ## meta-data in wide-format - the delays
+dly <- panel_wide_meta(pb2, "DLY")
 
-## sanity check
-stopifnot(sum(is.na(wf3) - is.na(wf2)) == sum(dla > 30, na.rm=TRUE) * 2)
+## block observations delayed for more than 30d since a scheduled panel
+wf3 <- wf2
+wf3[abs(dly) > 30] <- -99
 
+## equivalently, further subset the panel book
+pb4 <- subset(pb2, abs(DLY) <= 30)
+wf4 <- panel_wide_data(pb4, ex1[, c("abc", "xyz")])
+wf4[is.na(wf4) & !is.na(wf2)] <- -99
+
+wf2[1:7, ]
+dly[1:7, ]
+wf3[1:7, ]
+wf4[1:7, ]
 }
